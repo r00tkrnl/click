@@ -1199,6 +1199,23 @@ def test_missing_envvar_sequence(runner, envvar, expected):
     assert f"Error: Missing option {expected}." in result.output
 
 
+def test_missing_envvar_from_auto_prefix(runner):
+    """The error hint names the variable derived from ``auto_envvar_prefix``."""
+    cli = click.Command(
+        "cli",
+        params=[
+            click.Option(["--port"], type=int, show_envvar=True, required=True)
+        ],
+    )
+    result = runner.invoke(cli, [], auto_envvar_prefix="MYAPP")
+    assert result.exit_code == 2
+    assert "Error: Missing option '--port' (env var: 'MYAPP_PORT')." in result.output
+
+    result = runner.invoke(cli, ["--port", "abc"], auto_envvar_prefix="MYAPP")
+    assert result.exit_code == 2
+    assert "'--port' (env var: 'MYAPP_PORT')" in result.output
+
+
 def test_case_insensitive_choice(runner):
     @click.command()
     @click.option("--foo", type=click.Choice(["Orange", "Apple"], case_sensitive=False))
